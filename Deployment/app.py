@@ -66,8 +66,11 @@ def engineer_features(df):
     
     df_fe['SeniorWithDependents'] = ((df_fe['SeniorCitizen'] == 1) & 
                                       (df_fe['Dependents'] == 'Yes')).astype(int)
+    
+    # Fix PaymentMethod string operation - ensure it's a string first
+    payment_method_str = df_fe['PaymentMethod'].astype(str)
     df_fe['PaperlessElectronic'] = ((df_fe['PaperlessBilling'] == 'Yes') & 
-                                     (df_fe['PaymentMethod'].str.contains('electronic', case=False))).astype(int)
+                                     payment_method_str.str.contains('electronic', case=False)).astype(int)
     
     # Calculate service count
     service_cols = ['PhoneService', 'MultipleLines', 'InternetService', 
@@ -75,10 +78,11 @@ def engineer_features(df):
                    'TechSupport', 'StreamingTV', 'StreamingMovies']
     df_fe['ServiceCount'] = 0
     for col in service_cols:
-        if col in ['InternetService']:
-            df_fe['ServiceCount'] += (df_fe[col] != 'No').astype(int)
-        else:
-            df_fe['ServiceCount'] += (df_fe[col] == 'Yes').astype(int)
+        if col in df_fe.columns:
+            if col in ['InternetService']:
+                df_fe['ServiceCount'] += (df_fe[col] != 'No').astype(int)
+            else:
+                df_fe['ServiceCount'] += (df_fe[col] == 'Yes').astype(int)
     
     df_fe['ChargesPerService'] = df_fe['MonthlyCharges'] / (df_fe['ServiceCount'] + 1)
     
